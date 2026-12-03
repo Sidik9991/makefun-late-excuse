@@ -122,6 +122,22 @@ for (const c of all) {
 
 const line = fit(best.text);
 
+// One-sentence gate: the bounty requires exactly one sentence, so the
+// winning line must end in a single sentence-ending mark, contain no
+// other such mark (which would hide a second sentence), and carry no
+// trailing whitespace. Unlike an over-long line, which shrink-to-fit
+// repairs, a two-sentence line breaks the bounty rule outright, so
+// fail loudly instead of writing a disqualified entry.
+const sentenceMarks = (line.match(/[.!?]/g) ?? []).length;
+const hasTrailingWhitespace = line !== line.trimEnd();
+if (!/[.!?]$/.test(line) || sentenceMarks !== 1 || hasTrailingWhitespace) {
+  console.error(
+    `FATAL: winning line must be exactly one sentence with no trailing whitespace ` +
+    `(sentence-ending marks: ${sentenceMarks}, trailing whitespace: ${hasTrailingWhitespace}): ${JSON.stringify(line)}`,
+  );
+  process.exit(1);
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", line + "\n", "utf8");
 
